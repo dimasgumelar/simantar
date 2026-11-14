@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { Head, router } from "@inertiajs/react";
 import { FaChevronLeft, FaChevronRight } from "react-icons/fa";
 import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout";
@@ -39,6 +39,8 @@ export default function LogbooksDayView({
     const [selectedTransmission, setSelectedTransmission] =
         useState(transmissionId);
     const [selectedDate, setSelectedDate] = useState(tanggal);
+    const [creating, setCreating] = useState(false);
+    const creatingRef = useRef(false);
 
     const breadcrumbs = [
         <BreadcrumbsLogbooks />,
@@ -65,10 +67,23 @@ export default function LogbooksDayView({
     }
 
     function handleCreate() {
-        router.post(route("logbooks.store"), {
-            transmission_id: selectedTransmission,
-            tanggal: selectedDate,
-        });
+        if (creatingRef.current) return;
+        creatingRef.current = true;
+
+        router.post(
+            route("logbooks.store"),
+            {
+                transmission_id: selectedTransmission,
+                tanggal: selectedDate,
+            },
+            {
+                onStart: () => setCreating(true),
+                onFinish: () => {
+                    creatingRef.current = false;
+                    setCreating(false);
+                },
+            }
+        );
     }
 
     function handleDownloadPdf() {
@@ -210,10 +225,19 @@ export default function LogbooksDayView({
                                 ini.
                             </p>
                             <button
+                                type="button"
                                 className="btn btn-primary"
                                 onClick={handleCreate}
+                                disabled={creating}
                             >
-                                Buat Logbook
+                                {creating ? (
+                                    <>
+                                        <span className="loading loading-spinner loading-sm"></span>
+                                        Memproses...
+                                    </>
+                                ) : (
+                                    "Buat Logbook"
+                                )}
                             </button>
                         </div>
                     )}

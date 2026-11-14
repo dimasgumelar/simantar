@@ -6,7 +6,7 @@ export default function PowerList({ logbook, canManage }) {
     const { data, setData, post, processing, errors, reset } = useForm({
         power: "",
     });
-    const { delete: destroy } = useForm();
+    const { delete: destroy, processing: deleting } = useForm();
 
     const submit = (e) => {
         e.preventDefault();
@@ -17,6 +17,8 @@ export default function PowerList({ logbook, canManage }) {
     };
 
     const handleDelete = (id) => {
+        if (deleting) return;
+
         destroy(
             route("logbooks.powers.destroy", { logbook: logbook.id, power: id }),
             { preserveScroll: true }
@@ -44,8 +46,13 @@ export default function PowerList({ logbook, canManage }) {
                                 <button
                                     type="button"
                                     onClick={() => handleDelete(power.id)}
+                                    disabled={deleting}
                                 >
-                                    <FaTimes />
+                                    {deleting ? (
+                                        <span className="loading loading-spinner loading-xs"></span>
+                                    ) : (
+                                        <FaTimes />
+                                    )}
                                 </button>
                             )}
                         </span>
@@ -71,7 +78,14 @@ export default function PowerList({ logbook, canManage }) {
                         className="btn btn-sm btn-primary"
                         disabled={processing}
                     >
-                        Tambah
+                        {processing ? (
+                            <>
+                                <span className="loading loading-spinner loading-sm"></span>
+                                Memproses...
+                            </>
+                        ) : (
+                            "Tambah"
+                        )}
                     </button>
                     {errors.power && (
                         <span className="text-error text-sm">

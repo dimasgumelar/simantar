@@ -19,7 +19,11 @@ export default function DeleteModal({
                     dihapus permanen.
                 </p>
                 <div className="modal-action">
-                    <button onClick={onCancel} className="btn">
+                    <button
+                        onClick={onCancel}
+                        className="btn"
+                        disabled={isDeleting}
+                    >
                         Batal
                     </button>
                     <button

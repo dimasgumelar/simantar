@@ -45,7 +45,11 @@ export default function ConfirmPassword() {
                 </div>
 
                 <div className="mt-4 flex items-center justify-end">
-                    <PrimaryButton className="ms-4" disabled={processing}>
+                    <PrimaryButton
+                        className="ms-4"
+                        disabled={processing}
+                        processing={processing}
+                    >
                         Confirm
                     </PrimaryButton>
                 </div>

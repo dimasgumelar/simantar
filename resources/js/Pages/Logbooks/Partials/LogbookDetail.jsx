@@ -102,7 +102,7 @@ export default function LogbookDetail({
     const [deleteNoteId, setDeleteNoteId] = useState(null);
     const noteModalRef = useRef(null);
 
-    const { delete: destroy } = useForm();
+    const { delete: destroy, processing: deleting } = useForm();
 
     const [viewItem, setViewItem] = useState(null);
     const viewModalRef = useRef(null);
@@ -178,7 +178,7 @@ export default function LogbookDetail({
     };
 
     const handleDelete = () => {
-        if (deleteEventId) {
+        if (deleteEventId && !deleting) {
             destroy(
                 route("logbooks.events.destroy", {
                     logbook: logbook.id,
@@ -219,7 +219,7 @@ export default function LogbookDetail({
     };
 
     const handleDeleteNote = () => {
-        if (deleteNoteId) {
+        if (deleteNoteId && !deleting) {
             destroy(
                 route("logbooks.notes.destroy", {
                     logbook: logbook.id,
@@ -509,6 +509,7 @@ export default function LogbookDetail({
                 onCancel={closeDeleteModal}
                 onConfirm={handleDelete}
                 title="acara"
+                isDeleting={deleting}
             />
 
             <DeleteModal
@@ -516,6 +517,7 @@ export default function LogbookDetail({
                 onCancel={closeDeleteNoteModal}
                 onConfirm={handleDeleteNote}
                 title="keterangan"
+                isDeleting={deleting}
                 id="delete_note_modal"
             />
         </>

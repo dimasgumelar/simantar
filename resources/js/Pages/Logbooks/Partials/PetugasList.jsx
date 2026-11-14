@@ -1,3 +1,4 @@
+import { useRef, useState } from "react";
 import { router } from "@inertiajs/react";
 import Roles from "@/utils/UserFromUsePage";
 import { parseDateTime } from "@/utils/helper-function";
@@ -5,16 +6,28 @@ import { parseDateTime } from "@/utils/helper-function";
 export default function PetugasList({ logbook }) {
     const { userFromUsePage, role } = Roles();
     const canManage = role.hasOperator || role.hasKoordinator;
+    const [processing, setProcessing] = useState(false);
+    const processingRef = useRef(false);
     const hasSigned = logbook.petugas_list.some(
         (petugas) => petugas.id === userFromUsePage.id
     );
     const canSign = canManage && !hasSigned;
 
     const handleSign = () => {
+        if (processingRef.current) return;
+        processingRef.current = true;
+
         router.post(
             route("logbooks.sign", logbook.id),
             {},
-            { preserveScroll: true }
+            {
+                preserveScroll: true,
+                onStart: () => setProcessing(true),
+                onFinish: () => {
+                    processingRef.current = false;
+                    setProcessing(false);
+                },
+            }
         );
     };
 
@@ -51,8 +64,16 @@ export default function PetugasList({ logbook }) {
                                         <button
                                             className="btn btn-sm btn-primary"
                                             onClick={handleSign}
+                                            disabled={processing}
                                         >
-                                            Tanda Tangani
+                                            {processing ? (
+                                                <>
+                                                    <span className="loading loading-spinner loading-xs"></span>
+                                                    Memproses...
+                                                </>
+                                            ) : (
+                                                "Tanda Tangani"
+                                            )}
                                         </button>
                                     </div>
                                 )}

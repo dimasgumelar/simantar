@@ -24,7 +24,7 @@ export default function TransmissionUsersIndex({
     ];
     const [deleteUserId, setDeleteUserId] = useState(null);
     const modalRef = useRef(null);
-    const { delete: destroy } = useForm();
+    const { delete: destroy, processing } = useForm();
 
     const [perPage, setPerPage] = useState(transmissionUsers.per_page || 10);
     const [sortField, setSortField] = useState("");
@@ -42,7 +42,7 @@ export default function TransmissionUsersIndex({
     }
 
     function handleDelete() {
-        if (deleteUserId) {
+        if (deleteUserId && !processing) {
             destroy(
                 route("transmissions.users.destroy", {
                     transmission: transmissionSelected.id,
@@ -177,6 +177,7 @@ export default function TransmissionUsersIndex({
                 onCancel={closeDeleteModal}
                 onConfirm={handleDelete}
                 title="pengguna transmisi"
+                isDeleting={processing}
             />
         </AuthenticatedLayout>
     );

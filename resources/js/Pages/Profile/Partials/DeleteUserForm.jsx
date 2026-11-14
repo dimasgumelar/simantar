@@ -109,7 +109,11 @@ export default function DeleteUserForm({ className = '' }) {
                             Cancel
                         </SecondaryButton>
 
-                        <DangerButton className="ms-3" disabled={processing}>
+                        <DangerButton
+                            className="ms-3"
+                            disabled={processing}
+                            processing={processing}
+                        >
                             Delete Account
                         </DangerButton>
                     </div>

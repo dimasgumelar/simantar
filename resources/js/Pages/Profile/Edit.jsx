@@ -12,6 +12,7 @@ export default function Edit({ user }) {
     const breadcrumbs = ["Profil"];
     const fileInputRef = useRef(null);
     const [uploading, setUploading] = useState(false);
+    const [removingPhoto, setRemovingPhoto] = useState(false);
 
     const onAvatarClick = () => {
         fileInputRef.current?.click();
@@ -20,6 +21,7 @@ export default function Edit({ user }) {
     const onPhotoChange = (e) => {
         const file = e.target.files[0];
         if (!file) return;
+        if (uploading) return;
 
         if (!file.type.startsWith("image/")) {
             alert("Pilih file gambar yang valid.");
@@ -44,9 +46,12 @@ export default function Edit({ user }) {
     };
 
     const onRemovePhoto = () => {
+        if (removingPhoto) return;
         if (!confirm("Hapus foto profil?")) return;
         router.delete(route("profile.photo.destroy"), {
             preserveScroll: true,
+            onStart: () => setRemovingPhoto(true),
+            onFinish: () => setRemovingPhoto(false),
         });
     };
 
@@ -63,6 +68,7 @@ export default function Edit({ user }) {
                             <button
                                 type="button"
                                 onClick={onAvatarClick}
+                                disabled={uploading}
                                 className="block w-16 h-16 rounded-full overflow-hidden cursor-pointer"
                                 title="Ubah foto profil"
                             >
@@ -95,10 +101,15 @@ export default function Edit({ user }) {
                                 <button
                                     type="button"
                                     onClick={onRemovePhoto}
+                                    disabled={removingPhoto}
                                     className="absolute -top-1 -right-1 bg-error text-white rounded-full w-5 h-5 flex items-center justify-center"
                                     title="Hapus foto profil"
                                 >
-                                    <FaTimes size={10} />
+                                    {removingPhoto ? (
+                                        <span className="loading loading-spinner loading-xs"></span>
+                                    ) : (
+                                        <FaTimes size={10} />
+                                    )}
                                 </button>
                             )}
                             <input

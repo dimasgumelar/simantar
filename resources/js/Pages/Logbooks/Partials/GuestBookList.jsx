@@ -12,7 +12,7 @@ export default function GuestBookList({ logbook, canManage }) {
     const [showForm, setShowForm] = useState(false);
     const [deleteGuestBookId, setDeleteGuestBookId] = useState(null);
     const modalRef = useRef(null);
-    const { delete: destroy } = useForm();
+    const { delete: destroy, processing: deleting } = useForm();
 
     const openCreateForm = () => {
         setFormGuestBook(null);
@@ -40,7 +40,7 @@ export default function GuestBookList({ logbook, canManage }) {
     };
 
     const handleDelete = () => {
-        if (deleteGuestBookId) {
+        if (deleteGuestBookId && !deleting) {
             destroy(
                 route("logbooks.guestbooks.destroy", {
                     logbook: logbook.id,
@@ -155,6 +155,7 @@ export default function GuestBookList({ logbook, canManage }) {
                 onCancel={closeDeleteModal}
                 onConfirm={handleDelete}
                 title="buku tamu"
+                isDeleting={deleting}
                 id="delete_guestbook_modal"
             />
         </div>

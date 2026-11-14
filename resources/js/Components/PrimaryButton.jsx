@@ -1,6 +1,7 @@
 export default function PrimaryButton({
     className = '',
     disabled,
+    processing = false,
     children,
     ...props
 }) {
@@ -14,6 +15,9 @@ export default function PrimaryButton({
             }
             disabled={disabled}
         >
+            {processing ? (
+                <span className="loading loading-spinner loading-xs mr-2"></span>
+            ) : null}
             {children}
         </button>
     );

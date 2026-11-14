@@ -49,7 +49,12 @@ export default function UpdateProfileInformation() {
                             disabled={processing}
                         >
                             {processing
-                                ? "Menyimpan..."
+                                ? (
+                                    <>
+                                        <span className="loading loading-spinner loading-sm mr-2"></span>
+                                        Menyimpan...
+                                    </>
+                                )
                                 : recentlySuccessful
                                 ? "Tersimpan"
                                 : "Simpan"}
