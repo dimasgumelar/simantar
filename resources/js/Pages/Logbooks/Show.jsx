@@ -5,16 +5,16 @@ import Breadcrumbs from "@/Components/Breadcrumbs";
 import { DownloadDropdownButton } from "@/Components/Button";
 import { parseDate } from "@/utils/helper-function";
 import { BreadcrumbsLogbooks } from "@/Pages/Logbooks/Constant";
-import LogbookDetail from "./Partials/LogbookDetail";
+import LogbookTabs from "./Partials/LogbookTabs";
 import PowerList from "./Partials/PowerList";
 import PetugasList from "./Partials/PetugasList";
-import GuestBookList from "./Partials/GuestBookList";
 import Roles from "@/utils/UserFromUsePage";
 
 export default function LogbooksShow({
     logbook,
     latestCopyableDate,
     eventNameSuggestions = [],
+    eventTemplates = [],
 }) {
     const { role } = Roles();
     const canManage = role.hasOperator || role.hasKoordinator;
@@ -74,12 +74,12 @@ export default function LogbooksShow({
 
                     <PetugasList logbook={logbook} />
 
-                    <GuestBookList logbook={logbook} canManage={canManage} />
-
-                    <LogbookDetail
+                    <LogbookTabs
                         logbook={logbook}
+                        canManage={canManage}
                         latestCopyableDate={latestCopyableDate}
                         eventNameSuggestions={eventNameSuggestions}
+                        eventTemplates={eventTemplates}
                     />
 
                     <div className="flex justify-end mt-4">

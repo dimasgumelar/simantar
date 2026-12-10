@@ -1,5 +1,10 @@
 import React from "react";
-import { FaEdit, FaTrash } from "react-icons/fa";
+import {
+    FaChevronLeft,
+    FaChevronRight,
+    FaEdit,
+    FaTrash,
+} from "react-icons/fa";
 import { noteCategoryLabel } from "@/Pages/Logbooks/Constant";
 
 export default function DetailModal({
@@ -9,6 +14,10 @@ export default function DetailModal({
     canManage,
     onEdit,
     onDelete,
+    hasPrevious,
+    hasNext,
+    onPrevious,
+    onNext,
 }) {
     return (
         <dialog ref={modalRef} className="modal" id="logbook_detail_modal">
@@ -34,7 +43,31 @@ export default function DetailModal({
                         </p>
                     </>
                 )}
-                <div className="modal-action">
+                <div className="modal-action flex-wrap">
+                    {item?.type === "event" && (
+                        <>
+                            <button
+                                type="button"
+                                className="btn"
+                                onClick={onPrevious}
+                                disabled={!hasPrevious}
+                                aria-label="Acara sebelumnya"
+                            >
+                                <FaChevronLeft />
+                                Sebelumnya
+                            </button>
+                            <button
+                                type="button"
+                                className="btn"
+                                onClick={onNext}
+                                disabled={!hasNext}
+                                aria-label="Acara berikutnya"
+                            >
+                                Berikutnya
+                                <FaChevronRight />
+                            </button>
+                        </>
+                    )}
                     {canManage && item && (
                         <>
                             <button

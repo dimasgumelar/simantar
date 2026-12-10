@@ -65,6 +65,7 @@ class LogbookController extends Controller
             'logbook' => $logbook,
             'latestCopyableDate' => $logbook ? $this->logbookService->getLatestCopyableDate($logbook) : null,
             'eventNameSuggestions' => $transmissionId ? $this->logbookService->getEventNameSuggestions($transmissionId) : [],
+            'eventTemplates' => $transmissionId ? $this->logbookService->getEventTemplates($transmissionId) : [],
         ]);
     }
 
@@ -99,6 +100,7 @@ class LogbookController extends Controller
             'logbook' => $logbook,
             'latestCopyableDate' => $this->logbookService->getLatestCopyableDate($logbook),
             'eventNameSuggestions' => $this->logbookService->getEventNameSuggestions($logbook->transmission_id),
+            'eventTemplates' => $this->logbookService->getEventTemplates($logbook->transmission_id),
         ]);
     }
 

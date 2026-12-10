@@ -8,10 +8,9 @@ import { InputDropdownManual } from "@/Components/FormInput";
 import { DateInput } from "@/Components/Flatpickr";
 import { inertiaGet, parseDate } from "@/utils/helper-function";
 import { BreadcrumbsLogbooks } from "@/Pages/Logbooks/Constant";
-import LogbookDetail from "./Partials/LogbookDetail";
+import LogbookTabs from "./Partials/LogbookTabs";
 import PowerList from "./Partials/PowerList";
 import PetugasList from "./Partials/PetugasList";
-import GuestBookList from "./Partials/GuestBookList";
 
 function formatDateStr(date) {
     const month = String(date.getMonth() + 1).padStart(2, "0");
@@ -35,12 +34,15 @@ export default function LogbooksDayView({
     logbook,
     latestCopyableDate,
     eventNameSuggestions = [],
+    eventTemplates = [],
 }) {
     const [selectedTransmission, setSelectedTransmission] =
         useState(transmissionId);
     const [selectedDate, setSelectedDate] = useState(tanggal);
     const [creating, setCreating] = useState(false);
+    const [dateNavigationLoading, setDateNavigationLoading] = useState(null);
     const creatingRef = useRef(false);
+    const dateNavigationLoadingRef = useRef(false);
 
     const breadcrumbs = [
         <BreadcrumbsLogbooks />,
@@ -64,6 +66,31 @@ export default function LogbooksDayView({
     function handleDateChange(value) {
         setSelectedDate(value);
         applyFilters({ tanggal: value });
+    }
+
+    function handleDateNavigation(days) {
+        if (dateNavigationLoadingRef.current) return;
+
+        const nextDate = shiftDateStr(selectedDate, days);
+        dateNavigationLoadingRef.current = true;
+        setDateNavigationLoading(days);
+        setSelectedDate(nextDate);
+
+        router.get(
+            route("logbooks.index"),
+            {
+                transmission_id: selectedTransmission,
+                tanggal: nextDate,
+            },
+            {
+                preserveState: true,
+                replace: true,
+                onFinish: () => {
+                    dateNavigationLoadingRef.current = false;
+                    setDateNavigationLoading(null);
+                },
+            }
+        );
     }
 
     function handleCreate() {
@@ -144,15 +171,19 @@ export default function LogbooksDayView({
                                                 className="btn btn-square btn-outline"
                                                 title="Hari sebelumnya"
                                                 onClick={() =>
-                                                    handleDateChange(
-                                                        shiftDateStr(
-                                                            selectedDate,
-                                                            -1
-                                                        )
-                                                    )
+                                                    handleDateNavigation(-1)
+                                                }
+                                                disabled={
+                                                    dateNavigationLoading !==
+                                                    null
                                                 }
                                             >
-                                                <FaChevronLeft />
+                                                {dateNavigationLoading ===
+                                                -1 ? (
+                                                    <span className="loading loading-spinner loading-sm"></span>
+                                                ) : (
+                                                    <FaChevronLeft />
+                                                )}
                                             </button>
                                             <div className="flex-1">
                                                 <DateInput
@@ -166,15 +197,19 @@ export default function LogbooksDayView({
                                                 className="btn btn-square btn-outline"
                                                 title="Hari berikutnya"
                                                 onClick={() =>
-                                                    handleDateChange(
-                                                        shiftDateStr(
-                                                            selectedDate,
-                                                            1
-                                                        )
-                                                    )
+                                                    handleDateNavigation(1)
+                                                }
+                                                disabled={
+                                                    dateNavigationLoading !==
+                                                    null
                                                 }
                                             >
-                                                <FaChevronRight />
+                                                {dateNavigationLoading ===
+                                                1 ? (
+                                                    <span className="loading loading-spinner loading-sm"></span>
+                                                ) : (
+                                                    <FaChevronRight />
+                                                )}
                                             </button>
                                         </div>
                                     </td>
@@ -208,14 +243,12 @@ export default function LogbooksDayView({
                     ) : logbook ? (
                         <>
                             <PetugasList logbook={logbook} />
-                            <GuestBookList
+                            <LogbookTabs
                                 logbook={logbook}
                                 canManage={true}
-                            />
-                            <LogbookDetail
-                                logbook={logbook}
                                 latestCopyableDate={latestCopyableDate}
                                 eventNameSuggestions={eventNameSuggestions}
+                                eventTemplates={eventTemplates}
                             />
                         </>
                     ) : (

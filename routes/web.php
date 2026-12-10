@@ -4,6 +4,7 @@ use App\Http\Controllers\DutyScheduleController;
 use App\Http\Controllers\GuestBookController;
 use App\Http\Controllers\LogbookController;
 use App\Http\Controllers\LogbookEventController;
+use App\Http\Controllers\LogbookEventTemplateController;
 use App\Http\Controllers\LogbookNoteController;
 use App\Http\Controllers\LogbookPowerController;
 use App\Http\Controllers\ProfileController;
@@ -79,7 +80,11 @@ Route::middleware(['auth', 'role:operator|koordinator'])->group(function () {
     Route::post('/logbooks/{logbook}/copy-events',[LogbookController::class, 'copyEvents'])->name('logbooks.events.copy');
 
     Route::post('/logbooks/{logbook}/events', [LogbookEventController::class, 'store'])->name('logbooks.events.store');
+    Route::post('/logbooks/{logbook}/event-templates', [LogbookEventTemplateController::class, 'store'])->name('logbooks.event-templates.store');
+    Route::post('/logbooks/{logbook}/event-templates/{template}', [LogbookEventTemplateController::class, 'update'])->name('logbooks.event-templates.update');
+    Route::delete('/logbooks/{logbook}/event-templates/{template}/delete', [LogbookEventTemplateController::class, 'destroy'])->name('logbooks.event-templates.destroy');
     Route::post('/logbooks/{logbook}/events/{event}', [LogbookEventController::class, 'update'])->name('logbooks.events.update');
+    Route::post('/logbooks/{logbook}/events/{event}/resize-boundary', [LogbookEventController::class, 'resizeBoundary'])->name('logbooks.events.resize-boundary');
     Route::delete('/logbooks/{logbook}/events/{event}/delete', [LogbookEventController::class, 'destroy'])->name('logbooks.events.destroy');
 
     Route::post('/logbooks/{logbook}/notes', [LogbookNoteController::class, 'store'])->name('logbooks.notes.store');

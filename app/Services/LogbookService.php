@@ -1,9 +1,11 @@
 <?php
 namespace App\Services;
 
+use App\Models\LogbookEvent;
 use App\Models\Transmission;
 use App\Repositories\GuestBookRepository;
 use App\Repositories\LogbookEventRepository;
+use App\Repositories\LogbookEventTemplateRepository;
 use App\Repositories\LogbookNoteRepository;
 use App\Repositories\LogbookPowerRepository;
 use App\Repositories\LogbookRepository;
@@ -14,6 +16,7 @@ class LogbookService
 {
     protected $logbookRepo;
     protected $logbookEventRepo;
+    protected $logbookEventTemplateRepo;
     protected $logbookNoteRepo;
     protected $logbookPowerRepo;
     protected $guestBookRepo;
@@ -21,12 +24,14 @@ class LogbookService
     public function __construct(
         LogbookRepository $logbookRepo,
         LogbookEventRepository $logbookEventRepo,
+        LogbookEventTemplateRepository $logbookEventTemplateRepo,
         LogbookNoteRepository $logbookNoteRepo,
         LogbookPowerRepository $logbookPowerRepo,
         GuestBookRepository $guestBookRepo
     ) {
         $this->logbookRepo = $logbookRepo;
         $this->logbookEventRepo = $logbookEventRepo;
+        $this->logbookEventTemplateRepo = $logbookEventTemplateRepo;
         $this->logbookNoteRepo = $logbookNoteRepo;
         $this->logbookPowerRepo = $logbookPowerRepo;
         $this->guestBookRepo = $guestBookRepo;
@@ -106,6 +111,65 @@ class LogbookService
         ]);
     }
 
+    public function resizeAdjacentEvents($logbookId, $eventId, $adjacentEventId, $boundaryTime)
+    {
+        return DB::transaction(function () use ($logbookId, $eventId, $adjacentEventId, $boundaryTime) {
+            $events = LogbookEvent::where('logbook_id', $logbookId)
+                ->orderBy('start_time')
+                ->lockForUpdate()
+                ->get();
+
+            $eventIndex = $events->search(fn ($event) => $event->id === (int) $eventId);
+            $adjacentIndex = $events->search(fn ($event) => $event->id === (int) $adjacentEventId);
+
+            if ($eventIndex === false || $adjacentIndex === false) {
+                return null;
+            }
+
+            $boundaryMinutes = $this->timeToMinutes($boundaryTime);
+            $event = $events[$eventIndex];
+            $adjacentEvent = $events[$adjacentIndex];
+
+            if ($adjacentIndex === $eventIndex - 1) {
+                $currentBoundary = $this->timeToMinutes($event->start_time);
+                if (
+                    $this->timeToMinutes($adjacentEvent->end_time) !== $currentBoundary ||
+                    $boundaryMinutes <= $this->timeToMinutes($adjacentEvent->start_time) ||
+                    $boundaryMinutes >= $this->timeToMinutes($event->end_time)
+                ) {
+                    return null;
+                }
+
+                $adjacentEvent->update(['end_time' => $boundaryTime]);
+                $event->update(['start_time' => $boundaryTime]);
+                return true;
+            }
+
+            if ($adjacentIndex === $eventIndex + 1) {
+                $currentBoundary = $this->timeToMinutes($event->end_time);
+                if (
+                    $currentBoundary !== $this->timeToMinutes($adjacentEvent->start_time) ||
+                    $boundaryMinutes <= $this->timeToMinutes($event->start_time) ||
+                    $boundaryMinutes >= $this->timeToMinutes($adjacentEvent->end_time)
+                ) {
+                    return null;
+                }
+
+                $event->update(['end_time' => $boundaryTime]);
+                $adjacentEvent->update(['start_time' => $boundaryTime]);
+                return true;
+            }
+
+            return null;
+        });
+    }
+
+    private function timeToMinutes($time)
+    {
+        [$hours, $minutes] = explode(':', Carbon::parse($time)->format('H:i'));
+        return ((int) $hours * 60) + (int) $minutes;
+    }
+
     public function deleteEvent($event)
     {
         return $this->logbookEventRepo->delete($event);
@@ -114,6 +178,35 @@ class LogbookService
     public function getEventNameSuggestions($transmissionId)
     {
         return $this->logbookEventRepo->distinctNamesByTransmissionId($transmissionId);
+    }
+
+    public function getEventTemplates($transmissionId)
+    {
+        return $this->logbookEventTemplateRepo->allByTransmissionId($transmissionId);
+    }
+
+    public function createEventTemplate($transmissionId, $name, $startTime, $endTime)
+    {
+        return $this->logbookEventTemplateRepo->create([
+            'transmission_id' => $transmissionId,
+            'name' => $name,
+            'start_time' => $startTime,
+            'end_time' => $endTime,
+        ]);
+    }
+
+    public function updateEventTemplate($template, $name, $startTime, $endTime)
+    {
+        return $this->logbookEventTemplateRepo->update($template, [
+            'name' => $name,
+            'start_time' => $startTime,
+            'end_time' => $endTime,
+        ]);
+    }
+
+    public function deleteEventTemplate($template)
+    {
+        return $this->logbookEventTemplateRepo->delete($template);
     }
 
     public function addNote($logbookId, $category, $startTime, $endTime, $notes)

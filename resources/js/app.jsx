@@ -16,6 +16,11 @@ createInertiaApp({
             import.meta.glob("./Pages/**/*.jsx")
         ),
     setup({ el, App, props }) {
+        const initialLoading = document.getElementById(
+            "logbook-initial-loading"
+        );
+        if (initialLoading) initialLoading.remove();
+
         const root = createRoot(el);
         // const user = props.initialPage.props.user;
 
